@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="4"/>
+          <circle cx="12" cy="12" r="3"/>
+          <line x1="12" y1="2" x2="12" y2="6"/>
+          <line x1="12" y1="18" x2="12" y2="22"/>
+          <line x1="2" y1="12" x2="6" y2="12"/>
+          <line x1="18" y1="12" x2="22" y2="12"/>
+        </svg>
+        <h1>IP Calculator</h1>
+      </div>
+      <p class="subtitle">Hitung informasi jaringan dari IP Address &amp; Subnet Mask secara cepat dan akurat.</p>
+    </header>
+
+    <!-- Input Section -->
+    <section class="input-section">
+      <div class="input-group">
+        <label for="ipAddress">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"/></svg>
+          IP Address
+        </label>
+        <input type="text" id="ipAddress" placeholder="Contoh: 192.168.1.10" maxlength="15" autocomplete="off" />
+        <span class="error-msg" id="ipError"></span>
+      </div>
+
+      <div class="input-group">
+        <label for="subnetMask">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Subnet Mask / CIDR
+        </label>
+        <input type="text" id="subnetMask" placeholder="Contoh: 255.255.255.0 atau /24" maxlength="18" autocomplete="off" />
+        <span class="error-msg" id="subnetError"></span>
+        <span class="auto-convert" id="autoConvert"></span>
+      </div>
+
+      <div class="button-group">
+        <button id="btnCalculate" class="btn btn-primary" onclick="calculate()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Calculate
+        </button>
+        <button id="btnReset" class="btn btn-secondary" onclick="resetForm()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section hidden" id="resultsSection">
+      <h2 class="results-title">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Hasil Perhitungan
+      </h2>
+
+      <div class="results-grid">
+        <!-- Network Address -->
+        <div class="result-card highlight" id="cardNetwork">
+          <div class="card-icon network-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              Network Address
+              <span class="tooltip" data-tip="Alamat pertama dalam subnet, digunakan untuk mengidentifikasi jaringan. Tidak bisa dipakai oleh host.">?</span>
+            </div>
+            <div class="card-value" id="networkAddress">-</div>
+          </div>
+        </div>
+
+        <!-- Broadcast Address -->
+        <div class="result-card highlight" id="cardBroadcast">
+          <div class="card-icon broadcast-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5.636 18.364a9 9 0 0 1 0-12.728"/><path d="M18.364 5.636a9 9 0 0 1 0 12.728"/><path d="M8.464 15.536a5 5 0 0 1 0-7.072"/><path d="M15.536 8.464a5 5 0 0 1 0 7.072"/><circle cx="12" cy="12" r="1"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              Broadcast Address
+              <span class="tooltip" data-tip="Alamat terakhir dalam subnet, digunakan untuk mengirim data ke semua host dalam jaringan.">?</span>
+            </div>
+            <div class="card-value" id="broadcastAddress">-</div>
+          </div>
+        </div>
+
+        <!-- First Host -->
+        <div class="result-card">
+          <div class="card-icon host-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              First Host
+              <span class="tooltip" data-tip="IP pertama yang bisa digunakan oleh perangkat (host) dalam jaringan. Network Address + 1.">?</span>
+            </div>
+            <div class="card-value" id="firstHost">-</div>
+          </div>
+        </div>
+
+        <!-- Last Host -->
+        <div class="result-card">
+          <div class="card-icon host-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              Last Host
+              <span class="tooltip" data-tip="IP terakhir yang bisa digunakan oleh perangkat (host) dalam jaringan. Broadcast Address - 1.">?</span>
+            </div>
+            <div class="card-value" id="lastHost">-</div>
+          </div>
+        </div>
+
+        <!-- Total Host -->
+        <div class="result-card">
+          <div class="card-icon total-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              Total Host
+              <span class="tooltip" data-tip="Jumlah total IP yang bisa dipakai host. Rumus: 2^(32 - prefix) - 2.">?</span>
+            </div>
+            <div class="card-value" id="totalHost">-</div>
+          </div>
+        </div>
+
+        <!-- Subnet Mask -->
+        <div class="result-card">
+          <div class="card-icon subnet-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              Subnet Mask
+              <span class="tooltip" data-tip="Menentukan bagian mana dari IP yang merupakan Network dan mana yang Host.">?</span>
+            </div>
+            <div class="card-value" id="subnetResult">-</div>
+          </div>
+        </div>
+
+        <!-- CIDR -->
+        <div class="result-card">
+          <div class="card-icon cidr-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              CIDR Notation
+              <span class="tooltip" data-tip="Notasi ringkas subnet mask. Contoh: /24 berarti 24 bit pertama adalah network.">?</span>
+            </div>
+            <div class="card-value" id="cidrResult">-</div>
+          </div>
+        </div>
+
+        <!-- IP Class -->
+        <div class="result-card">
+          <div class="card-icon class-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              IP Class
+              <span class="tooltip" data-tip="Klasifikasi IP berdasarkan oktet pertama. Class A: 1-126, B: 128-191, C: 192-223.">?</span>
+            </div>
+            <div class="card-value" id="ipClass">-</div>
+          </div>
+        </div>
+
+        <!-- IP Type -->
+        <div class="result-card">
+          <div class="card-icon type-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              IP Type
+              <span class="tooltip" data-tip="Private IP digunakan di jaringan lokal (LAN). Public IP bisa diakses dari internet.">?</span>
+            </div>
+            <div class="card-value" id="ipType">-</div>
+          </div>
+        </div>
+
+        <!-- Wildcard Mask -->
+        <div class="result-card">
+          <div class="card-icon wildcard-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.912 5.813h6.117l-4.95 3.574 1.912 5.813L12 14.626 7.009 18.2l1.912-5.813L3.971 8.813h6.117z"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              Wildcard Mask
+              <span class="tooltip" data-tip="Kebalikan dari subnet mask. Digunakan di konfigurasi ACL pada router.">?</span>
+            </div>
+            <div class="card-value" id="wildcardMask">-</div>
+          </div>
+        </div>
+
+        <!-- Binary Subnet -->
+        <div class="result-card full-width">
+          <div class="card-icon binary-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="card-label">
+              Binary Subnet Mask
+              <span class="tooltip" data-tip="Representasi biner dari subnet mask. Bit 1 = network, Bit 0 = host.">?</span>
+            </div>
+            <div class="card-value mono" id="binarySubnet">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cheat Sheet Table -->
+    <section class="cheatsheet-section">
+      <div class="cheatsheet-header" id="cheatsheetToggle" onclick="toggleCheatsheet()">
+        <h2>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          Tabel Referensi Subnet (Cheat Sheet)
+        </h2>
+        <svg class="chevron" id="chevronIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+
+      <div class="cheatsheet-body" id="cheatsheetBody">
+        <div class="table-wrapper">
+          <table class="subnet-table" id="subnetTable">
+            <thead>
+              <tr>
+                <th>CIDR</th>
+                <th>Subnet Mask</th>
+                <th>Wildcard Mask</th>
+                <th>Total Alamat</th>
+                <th>Usable Host</th>
+                <th>Class</th>
+              </tr>
+            </thead>
+            <tbody id="subnetTableBody">
+              <!-- Diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>IP Calculator &mdash; Built with HTML, CSS &amp; JavaScript</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
